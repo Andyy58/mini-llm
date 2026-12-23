@@ -20,8 +20,8 @@ Files are created in the step that needs them.
 **Build** `config.py`: read `config.json` into a typed `Qwen3Config`.
 
 **Done when**
-- [ ] Qwen3-0.6B's real values load, with `head_dim` read from the file (128) and not computed.
-- [ ] An unsupported architecture or setting, such as `rope_scaling`, raises a clear error.
+- [x] Qwen3-0.6B's real values load, with `head_dim` read from the file (128) and not computed.
+- [x] An unsupported architecture or setting, such as `rope_scaling`, raises a clear error.
 
 ## Step 2: Basic attention
 
