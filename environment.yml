@@ -1,0 +1,8 @@
+name: mini-llm
+channels:
+  - defaults
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - -e .[dev]   # packages are listed in pyproject.toml

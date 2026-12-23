@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minillm"
+version = "0.0.1"
+description = "A small LLM inference engine, built from scratch on PyTorch tensors"
+requires-python = ">=3.11"
+dependencies = [
+    "torch",
+    "safetensors",      # reads the weights file
+    "huggingface_hub",  # downloads the model
+    "tokenizers",       # text <-> token IDs
+]
+
+[project.optional-dependencies]
+# transformers is only a reference to test against. minillm/ must never import it.
+dev = ["pytest", "transformers"]
+
+[tool.setuptools]
+packages = ["minillm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not real_model'"
+markers = ["real_model: needs the downloaded Qwen3-0.6B weights"]
