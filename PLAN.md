@@ -29,10 +29,10 @@ Files are created in the step that needs them.
 **Build** `Qwen3Attention` in `models/qwen3.py`: projections, heads, shared K/V heads. No Q/K norm or RoPE yet.
 
 **Done when**
-- [ ] Input `[1, 5, 1024]` gives output `[1, 5, 1024]`.
-- [ ] Changing token 5 leaves the outputs for tokens 1-4 unchanged.
-- [ ] `attention()` matches PyTorch's built-in version on random input.
-- [ ] K/V heads repeat as `k0 k0 k1 k1`, not `k0 k1 k0 k1`.
+- [x] Input `[1, 5, 1024]` gives output `[1, 5, 1024]`.
+- [x] Changing token 5 leaves the outputs for tokens 1-4 unchanged.
+- [x] `attention()` matches PyTorch's built-in version on random input.
+- [x] K/V heads repeat as `k0 k0 k1 k1`, not `k0 k1 k0 k1`.
 
 ## Step 3: RMSNorm and RoPE
 

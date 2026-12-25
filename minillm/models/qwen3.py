@@ -1,0 +1,66 @@
+"""The Qwen3 model."""
+
+import torch
+from torch import Tensor, nn
+
+from minillm.config import Qwen3Config
+from minillm.layers import attention
+
+
+class Qwen3Attention(nn.Module):
+    def __init__(self, config: Qwen3Config):
+        super().__init__()
+        self.num_heads = config.num_attention_heads
+        self.num_kv_heads = config.num_key_value_heads
+        self.head_dim = config.head_dim
+
+        # Projections
+        self.q_proj = nn.Linear(
+            config.hidden_size,
+            self.head_dim * self.num_heads,
+            bias=config.attention_bias,
+        )
+        self.k_proj = nn.Linear(
+            config.hidden_size,
+            self.head_dim * self.num_kv_heads,
+            bias=config.attention_bias,
+        )
+        self.v_proj = nn.Linear(
+            config.hidden_size,
+            self.head_dim * self.num_kv_heads,
+            bias=config.attention_bias,
+        )
+        self.o_proj = nn.Linear(
+            self.head_dim * self.num_heads,
+            config.hidden_size,
+            bias=config.attention_bias,
+        )
+
+    def forward(self, x: Tensor) -> Tensor:
+        batch, tokens, _ = x.shape
+
+        q = (
+            self.q_proj(x)
+            .view(batch, tokens, self.num_heads, self.head_dim)
+            .transpose(-3, -2)
+        )
+        k = (
+            self.k_proj(x)
+            .view(batch, tokens, self.num_kv_heads, self.head_dim)
+            .transpose(-3, -2)
+        )
+        v = (
+            self.v_proj(x)
+            .view(batch, tokens, self.num_kv_heads, self.head_dim)
+            .transpose(-3, -2)
+        )
+
+        mask = torch.ones(tokens, tokens, dtype=torch.bool).tril().to(x.device)
+
+        out = (
+            attention(q, k, v, mask)
+            .transpose(-3, -2)
+            .reshape(batch, tokens, self.num_heads * self.head_dim)
+        )
+
+        return self.o_proj(out)
