@@ -25,3 +25,12 @@ packages = ["minillm", "minillm.models"]
 testpaths = ["tests"]
 addopts = "-m 'not real_model'"
 markers = ["real_model: needs the downloaded Qwen3-0.6B weights"]
+
+[tool.pyrefly]
+# Keep the same checking level this project already gets without a Pyrefly config.
+preset = "basic"
+
+[tool.pyrefly.errors]
+unused-import = "warn"
+unused-variable = "warn"
+unused-parameter = "warn"
