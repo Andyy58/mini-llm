@@ -19,6 +19,7 @@ def raw() -> dict:
 
 def test_loads_the_real_config():
     assert Qwen3Config.from_file(CONFIG_PATH) == Qwen3Config(
+        attention_bias=False,
         vocab_size=151936,
         hidden_size=1024,
         num_hidden_layers=28,
@@ -39,6 +40,11 @@ def test_head_dim_is_read_not_computed():
     assert config.hidden_size // config.num_attention_heads == 64  # the wrong answer
 
 
+def test_reads_attention_bias(raw):
+    raw["attention_bias"] = True
+    assert Qwen3Config.from_dict(raw).attention_bias is True
+
+
 def test_rejects_another_architecture(raw):
     raw["architectures"] = ["LlamaForCausalLM"]
     with pytest.raises(ValueError, match="LlamaForCausalLM"):
@@ -48,7 +54,6 @@ def test_rejects_another_architecture(raw):
 @pytest.mark.parametrize(
     ("setting", "value"),
     [
-        ("attention_bias", True),
         ("hidden_act", "gelu"),
         ("rope_scaling", {"rope_type": "yarn", "factor": 4.0}),
         ("use_sliding_window", True),

@@ -11,7 +11,6 @@ ARCHITECTURE = "Qwen3ForCausalLM"
 # Any other value would run without errors but give wrong output, so we reject it.
 # A setting that is absent from config.json counts as supported.
 SUPPORTED_VALUES = {
-    "attention_bias": False,
     "hidden_act": "silu",
     "rope_scaling": None,
     "use_sliding_window": False,
@@ -23,6 +22,7 @@ SUPPORTED_VALUES = {
 class Qwen3Config:
     """The settings our Qwen3 code uses. Field names match config.json."""
 
+    attention_bias: bool
     vocab_size: int
     hidden_size: int  # numbers in each token's vector
     num_hidden_layers: int
