@@ -36,7 +36,7 @@ class Qwen3Attention(nn.Module):
             bias=config.attention_bias,
         )
 
-    def forward(self, x: Tensor) -> Tensor:
+    def forward(self, x: Tensor, mask: Tensor | None = None) -> Tensor:
         batch, tokens, _ = x.shape
 
         q = (
@@ -55,7 +55,7 @@ class Qwen3Attention(nn.Module):
             .transpose(-3, -2)
         )
 
-        mask = torch.ones(tokens, tokens, dtype=torch.bool).tril().to(x.device)
+        # mask = torch.ones(tokens, tokens, dtype=torch.bool).tril().to(x.device)
 
         out = (
             attention(q, k, v, mask)

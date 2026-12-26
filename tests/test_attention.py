@@ -20,6 +20,12 @@ def layer() -> Qwen3Attention:
     return Qwen3Attention(Qwen3Config.from_file(CONFIG_PATH))
 
 
+@pytest.fixture
+def causal_mask() -> torch.Tensor:
+    """For 5 tokens: each one may look at itself and the tokens before it."""
+    return torch.ones(5, 5, dtype=torch.bool).tril()
+
+
 @pytest.mark.parametrize("masked", [True, False])
 def test_attention_matches_pytorch(masked):
     torch.manual_seed(0)
@@ -42,16 +48,16 @@ def test_neighboring_query_heads_share_a_kv_head():
     assert attention(q, k, v).flatten().tolist() == [10, 10, 20, 20]
 
 
-def test_output_has_the_same_shape_as_the_input(layer):
+def test_output_has_the_same_shape_as_the_input(layer, causal_mask):
     x = torch.randn(1, 5, 1024)
-    assert layer(x).shape == x.shape
+    assert layer(x, causal_mask).shape == x.shape
 
 
-def test_earlier_tokens_ignore_later_ones(layer):
+def test_earlier_tokens_ignore_later_ones(layer, causal_mask):
     x = torch.randn(1, 5, 1024)
     changed = x.clone()
     changed[:, 4] = torch.randn(1024)  # replace only the fifth token
 
-    before, after = layer(x), layer(changed)
+    before, after = layer(x, causal_mask), layer(changed, causal_mask)
     torch.testing.assert_close(after[:, :4], before[:, :4])
     assert not torch.allclose(after[:, 4], before[:, 4])
