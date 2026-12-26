@@ -39,10 +39,10 @@ Files are created in the step that needs them.
 **Build** `RMSNorm` and RoPE in `layers.py`, then add both to `Qwen3Attention`.
 
 **Done when**
-- [ ] RMSNorm matches a small example worked out by hand.
-- [ ] RoPE leaves position 0 unchanged and never changes a vector's length.
-- [ ] Shifting Q and K by the same number of positions leaves their score unchanged.
-- [ ] `Qwen3Attention` matches Hugging Face's with the same random weights.
+- [x] RMSNorm matches a small example worked out by hand.
+- [x] RoPE leaves position 0 unchanged and never changes a vector's length.
+- [x] Shifting Q and K by the same number of positions leaves their score unchanged.
+- [x] `Qwen3Attention` matches Hugging Face's with the same random weights.
 
 ## Step 4: Full model
 

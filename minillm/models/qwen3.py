@@ -4,7 +4,7 @@
 from torch import Tensor, nn
 
 from minillm.config import Qwen3Config
-from minillm.layers import RMSNorm, attention
+from minillm.layers import RMSNorm, apply_rope, attention
 
 
 class Qwen3Attention(nn.Module):
@@ -38,7 +38,9 @@ class Qwen3Attention(nn.Module):
             bias=config.attention_bias,
         )
 
-    def forward(self, x: Tensor, mask: Tensor | None = None) -> Tensor:
+    def forward(
+        self, x: Tensor, cos: Tensor, sin: Tensor, mask: Tensor | None = None
+    ) -> Tensor:
         batch, tokens, _ = x.shape
 
         q = (
@@ -60,6 +62,10 @@ class Qwen3Attention(nn.Module):
         # Normalize q and k
         q = self.q_norm(q)
         k = self.k_norm(k)
+
+        # Apply RoPE
+        q = apply_rope(q, cos, sin)
+        k = apply_rope(k, cos, sin)
 
         # mask = torch.ones(tokens, tokens, dtype=torch.bool).tril().to(x.device)
 
