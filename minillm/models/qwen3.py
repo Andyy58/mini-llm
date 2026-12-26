@@ -1,10 +1,10 @@
 """The Qwen3 model."""
 
-import torch
+# import torch
 from torch import Tensor, nn
 
 from minillm.config import Qwen3Config
-from minillm.layers import attention
+from minillm.layers import RMSNorm, attention
 
 
 class Qwen3Attention(nn.Module):
@@ -13,6 +13,8 @@ class Qwen3Attention(nn.Module):
         self.num_heads = config.num_attention_heads
         self.num_kv_heads = config.num_key_value_heads
         self.head_dim = config.head_dim
+        self.q_norm = RMSNorm(self.head_dim, config.rms_norm_eps)
+        self.k_norm = RMSNorm(self.head_dim, config.rms_norm_eps)
 
         # Projections
         self.q_proj = nn.Linear(
@@ -54,6 +56,10 @@ class Qwen3Attention(nn.Module):
             .view(batch, tokens, self.num_kv_heads, self.head_dim)
             .transpose(-3, -2)
         )
+
+        # Normalize q and k
+        q = self.q_norm(q)
+        k = self.k_norm(k)
 
         # mask = torch.ones(tokens, tokens, dtype=torch.bool).tril().to(x.device)
 
