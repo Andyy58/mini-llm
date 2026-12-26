@@ -39,3 +39,30 @@ class RMSNorm(nn.Module):
     def forward(self, x: Tensor) -> Tensor:
         rms = x.pow(2).mean(dim=-1, keepdim=True).add(self.eps).sqrt()
         return x / rms * self.weight
+
+
+def rope_cos_sin(
+    positions: Tensor, head_dim: int, theta: float
+) -> tuple[Tensor, Tensor]:
+    """Return the cos and sin of every pair's angle at each position.
+    positions: [tokens]
+    returns:   two tensors of [tokens, head_dim / 2]
+    """
+    # Radians per position: 1 for pair 0, falling to almost 1 / theta for the last pair
+    pairs = torch.arange(0, head_dim, 2, device=positions.device)
+    speeds = 1.0 / theta ** (pairs / head_dim)
+
+    angles = positions[:, None] * speeds
+    return angles.cos(), angles.sin()
+
+
+def apply_rope(x: Tensor, cos: Tensor, sin: Tensor) -> Tensor:
+    """Rotate each pair of numbers in x by its position's angle.
+    x:        [..., tokens, head_dim]
+    cos, sin: [tokens, head_dim / 2]
+    returns:  [..., tokens, head_dim]
+    """
+    # Qwen3 pairs number i with number i + head_dim / 2, not with its neighbor
+    a, b = x.chunk(2, dim=-1)
+    cos, sin = cos.to(x.dtype), sin.to(x.dtype)
+    return torch.cat([a * cos - b * sin, a * sin + b * cos], dim=-1)
