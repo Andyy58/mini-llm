@@ -69,10 +69,10 @@ If logits differ, compare layer by layer to find the first mismatch.
 **Build** `tokenizer.py` and a greedy loop in `generate.py`.
 
 **Done when**
-- [ ] Encoding then decoding returns the original text, and token IDs match Hugging Face's.
-- [ ] The chat prompt matches Hugging Face's chat template for a simple message.
-- [ ] Greedy output matches Hugging Face's.
-- [ ] Generation stops on either end token (151645 or 151643) or at the length limit.
+- [x] Encoding then decoding returns the original text, and token IDs match Hugging Face's.
+- [x] The chat prompt matches Hugging Face's chat template for a simple message.
+- [x] Greedy output matches Hugging Face's.
+- [x] Generation stops on either end token (151645 or 151643) or at the length limit.
 
 This version stays as the known-correct reference for step 8.
 
@@ -84,6 +84,7 @@ This version stays as the known-correct reference for step 8.
 - [ ] Each setting keeps the right tokens in a small example worked out by hand.
 - [ ] Temperature 0 is the same as greedy.
 - [ ] The same seed gives the same output.
+- [ ] The defaults come from the model's `generation_config.json` (temperature 0.6, top-k 20, top-p 0.95).
 
 ## Step 8: KV cache
 
@@ -103,3 +104,14 @@ This version stays as the known-correct reference for step 8.
 - [ ] Results at several prompt lengths are recorded in the README, with the machine and settings used.
 - [ ] GPU work is synchronized before reading the clock, and warm-up runs are excluded.
 - [ ] Tagged `v0.1`, the baseline for phase 2.
+
+## Step 10: Multi-turn chat
+
+A follow-up, once steps 0-9 are done.
+
+**Build** chat support in `tokenizer.py`: run the `chat_template` from the model's `tokenizer_config.json` instead of the hardcoded prompt.
+
+**Done when**
+- [ ] Prompts match Hugging Face's for one message, several turns, and a system message.
+- [ ] Thinking can be turned on or off, and earlier turns' thinking is handled as the template says.
+- [ ] A second turn reuses the KV cache for the part of the conversation that hasn't changed.
