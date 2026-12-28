@@ -1,0 +1,73 @@
+"""Step 5: the real Qwen3-0.6B gives the same logits as Hugging Face's.
+
+Skipped by default. Run with: pytest -m real_model
+"""
+
+import copy
+
+import pytest
+import torch
+from safetensors import safe_open
+from tokenizers import Tokenizer
+from transformers import Qwen3ForCausalLM
+
+from minillm.loader import download, load_model
+
+pytestmark = pytest.mark.real_model
+
+PROMPTS = [
+    "The cat sat",
+    "def add(a, b):\n    return",
+    "法国的首都是",  # "The capital of France is"
+    "The quick brown fox jumps over the lazy dog. " * 20,
+]
+
+
+@pytest.fixture(scope="module")
+def folder():
+    return download()
+
+
+@pytest.fixture(scope="module")
+def ours(folder):
+    return load_model(folder)
+
+
+@pytest.fixture(scope="module")
+def theirs(folder):
+    return Qwen3ForCausalLM.from_pretrained(folder, dtype=torch.float32).eval()
+
+
+@pytest.fixture(scope="module")
+def tokenizer(folder):
+    return Tokenizer.from_file(str(folder / "tokenizer.json"))
+
+
+def test_all_311_tensors_are_accounted_for(folder, ours):
+    with safe_open(folder / "model.safetensors", framework="pt") as file:
+        assert len(file.keys()) == 311
+        # Skipping lm_head is only safe because it is an exact copy.
+        lm_head = file.get_tensor("lm_head.weight")
+        assert torch.equal(lm_head, file.get_tensor("model.embed_tokens.weight"))
+
+    assert len(list(ours.parameters())) == 310
+
+
+@pytest.mark.parametrize("prompt", PROMPTS)
+@torch.no_grad()
+def test_logits_match_hugging_face(ours, theirs, tokenizer, prompt):
+    token_ids = torch.tensor([tokenizer.encode(prompt).ids])
+    torch.testing.assert_close(
+        ours(token_ids), theirs(token_ids).logits, atol=1e-3, rtol=0
+    )
+
+
+@pytest.mark.skipif(not torch.backends.mps.is_available(), reason="no Apple GPU")
+@torch.no_grad()
+def test_gpu_logits_match_cpu(ours, tokenizer):
+    on_gpu = copy.deepcopy(ours).to("mps")
+    for prompt in PROMPTS:
+        token_ids = torch.tensor([tokenizer.encode(prompt).ids])
+        torch.testing.assert_close(
+            on_gpu(token_ids.to("mps")).cpu(), ours(token_ids), atol=1e-3, rtol=0
+        )

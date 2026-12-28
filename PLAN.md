@@ -57,10 +57,10 @@ Files are created in the step that needs them.
 **Build** `loader.py`: download the model, check every tensor's name and shape, then load it.
 
 **Done when**
-- [ ] All 311 tensors are accounted for: 310 loaded, and `lm_head.weight` skipped because it duplicates the embedding table.
-- [ ] Missing, unexpected, or wrongly shaped tensors raise an error naming the tensor.
-- [ ] Real logits match Hugging Face within a tolerance, in `float32` on the CPU, for several prompts.
-- [ ] Our logits on the Apple GPU (`mps`) match our CPU logits within a tolerance.
+- [x] All 311 tensors are accounted for: 310 loaded, and `lm_head.weight` skipped because it duplicates the embedding table.
+- [x] Missing, unexpected, or wrongly shaped tensors raise an error naming the tensor.
+- [x] Real logits match Hugging Face within a tolerance, in `float32` on the CPU, for several prompts.
+- [x] Our logits on the Apple GPU (`mps`) match our CPU logits within a tolerance.
 
 If logits differ, compare layer by layer to find the first mismatch.
 
