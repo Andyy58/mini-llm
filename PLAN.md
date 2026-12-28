@@ -49,8 +49,8 @@ Files are created in the step that needs them.
 **Build** `Qwen3MLP`, `Qwen3Block`, and `Qwen3Model` in `models/qwen3.py`.
 
 **Done when**
-- [ ] `[1, T]` token IDs give `[1, T, vocab_size]` logits.
-- [ ] A tiny model (2 layers, random weights) matches Hugging Face's with the same weights. No download needed.
+- [x] `[1, T]` token IDs give `[1, T, vocab_size]` logits.
+- [x] A tiny model (2 layers, random weights) matches Hugging Face's with the same weights. No download needed.
 
 ## Step 5: Real weights
 
