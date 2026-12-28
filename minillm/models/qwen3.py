@@ -2,6 +2,7 @@
 
 # import torch
 from torch import Tensor, nn
+from torch.nn import functional as F
 
 from minillm.config import Qwen3Config
 from minillm.layers import RMSNorm, apply_rope, attention
@@ -76,3 +77,20 @@ class Qwen3Attention(nn.Module):
         )
 
         return self.o_proj(out)
+
+
+class Qwen3MLP(nn.Module):
+    def __init__(self, config: Qwen3Config):
+        super().__init__()
+        self.gate_proj = nn.Linear(
+            config.hidden_size, config.intermediate_size, bias=False
+        )
+        self.up_proj = nn.Linear(
+            config.hidden_size, config.intermediate_size, bias=False
+        )
+        self.down_proj = nn.Linear(
+            config.intermediate_size, config.hidden_size, bias=False
+        )
+
+    def forward(self, x: Tensor) -> Tensor:
+        return self.down_proj(F.silu(self.gate_proj(x)) * self.up_proj(x))
