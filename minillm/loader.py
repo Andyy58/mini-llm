@@ -33,8 +33,9 @@ def load_weights(model: Qwen3Model, path: Path) -> None:
     weights = dict(model.named_parameters())
 
     with safe_open(path, framework="pt") as file:
+        file_names = file.keys()  # looping over the file itself isn't supported
         # Our name -> the file's name
-        names = {name.removeprefix("model."): name for name in file}
+        names = {name.removeprefix("model."): name for name in file_names}
         if model.lm_head.weight is model.embed_tokens.weight:
             names.pop("lm_head.weight", None)  # the file's copy of the embedding table
 
