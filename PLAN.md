@@ -103,7 +103,7 @@ This version stays as the known-correct reference for step 8.
 **Done when**
 - [x] Results at several prompt lengths are recorded in the README, with the machine and settings used.
 - [x] GPU work is synchronized before reading the clock, and warm-up runs are excluded.
-- [ ] Tagged `v0.1`, the baseline for phase 2.
+- [x] Tagged `v0.1`, the baseline for phase 2.
 
 ## Step 10: Multi-turn chat
 
