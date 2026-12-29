@@ -101,8 +101,8 @@ This version stays as the known-correct reference for step 8.
 **Build** `bench/bench.py`: time to first token, decode tokens/sec, and memory, with and without the cache.
 
 **Done when**
-- [ ] Results at several prompt lengths are recorded in the README, with the machine and settings used.
-- [ ] GPU work is synchronized before reading the clock, and warm-up runs are excluded.
+- [x] Results at several prompt lengths are recorded in the README, with the machine and settings used.
+- [x] GPU work is synchronized before reading the clock, and warm-up runs are excluded.
 - [ ] Tagged `v0.1`, the baseline for phase 2.
 
 ## Step 10: Multi-turn chat
