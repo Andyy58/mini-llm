@@ -7,8 +7,7 @@ import torch
 from transformers import Qwen3Config as HFConfig
 from transformers.models.qwen3.modeling_qwen3 import Qwen3MLP as HFMLP
 
-from minillm.config import Qwen3Config
-from minillm.models.qwen3 import Qwen3MLP
+from minillm.models.qwen3 import Qwen3Config, Qwen3MLP
 
 CONFIG_PATH = Path(__file__).parent / "fixtures" / "qwen3-0.6b-config.json"
 

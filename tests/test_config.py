@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from minillm.config import GenerationConfig, Qwen3Config
+from minillm.config import GenerationConfig
+from minillm.models.qwen3 import Qwen3Config
 
 # Exact copies of Qwen3-0.6B's published files.
 FIXTURES = Path(__file__).parent / "fixtures"

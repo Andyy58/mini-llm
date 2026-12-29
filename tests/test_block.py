@@ -7,9 +7,8 @@ import torch
 from transformers import Qwen3Config as HFConfig
 from transformers.models.qwen3.modeling_qwen3 import Qwen3DecoderLayer as HFBlock
 
-from minillm.config import Qwen3Config
 from minillm.layers import rope_cos_sin
-from minillm.models.qwen3 import Qwen3Block
+from minillm.models.qwen3 import Qwen3Block, Qwen3Config
 
 CONFIG_PATH = Path(__file__).parent / "fixtures" / "qwen3-0.6b-config.json"
 

@@ -9,9 +9,8 @@ import torch.nn.functional as F
 from transformers import Qwen3Config as HFConfig
 from transformers.models.qwen3.modeling_qwen3 import Qwen3Attention as HFAttention
 
-from minillm.config import Qwen3Config
 from minillm.layers import attention, rope_cos_sin
-from minillm.models.qwen3 import Qwen3Attention
+from minillm.models.qwen3 import Qwen3Attention, Qwen3Config
 
 CONFIG_PATH = Path(__file__).parent / "fixtures" / "qwen3-0.6b-config.json"
 

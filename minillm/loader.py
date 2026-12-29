@@ -6,8 +6,7 @@ import torch
 from huggingface_hub import snapshot_download
 from safetensors import safe_open
 
-from minillm.config import Qwen3Config
-from minillm.models.qwen3 import Qwen3Model
+from minillm.models.qwen3 import Qwen3Config, Qwen3Model
 
 MODEL_ID = "Qwen/Qwen3-0.6B"
 FILES = ["config.json", "generation_config.json", "model.safetensors", "tokenizer.json"]
