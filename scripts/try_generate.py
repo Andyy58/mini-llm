@@ -13,7 +13,7 @@ settings = GenerationConfig.from_file(folder / "generation_config.json")
 
 model.to("mps")
 
-prompt = tokenizer.chat_prompt("How do I write quicksort in python?", thinking=False)
+prompt = tokenizer.chat_prompt("How do I write quicksort in python?", thinking=True)
 
 start_time = time.time()
 

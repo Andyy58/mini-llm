@@ -66,3 +66,16 @@ def test_sampling_settings_reach_the_sampler():
     assert varied != greedy
     assert run(k=1, p=1.0) == greedy  # only the most likely token is left
     assert run(k=50, p=1e-6) == greedy
+
+
+def test_cache_gives_the_same_tokens_from_one_token_at_a_time():
+    model = tiny_model()
+    sizes = []  # how many tokens the model was given on each pass
+    model.register_forward_pre_hook(lambda _, args: sizes.append(args[0].shape[1]))
+
+    cached = list(generate(model, PROMPT, end_ids=[], max_new_tokens=5))
+    assert sizes == [4, 1, 1, 1, 1]  # the whole prompt, then only the new token
+
+    sizes.clear()
+    assert cached == list(generate(model, PROMPT, [], 5, use_cache=False))
+    assert sizes == [4, 5, 6, 7, 8]

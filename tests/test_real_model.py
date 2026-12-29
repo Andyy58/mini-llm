@@ -1,4 +1,4 @@
-"""Step 5: the real Qwen3-0.6B gives the same logits as Hugging Face's.
+"""Steps 5 and 8: the real Qwen3-0.6B matches Hugging Face's, with and without a cache.
 
 Skipped by default. Run with: pytest -m real_model
 """
@@ -11,6 +11,7 @@ from safetensors import safe_open
 from tokenizers import Tokenizer
 from transformers import Qwen3ForCausalLM
 
+from minillm.generate import generate
 from minillm.loader import download, load_model
 
 pytestmark = pytest.mark.real_model
@@ -71,3 +72,9 @@ def test_gpu_logits_match_cpu(ours, tokenizer):
         torch.testing.assert_close(
             on_gpu(token_ids.to("mps")).cpu(), ours(token_ids), atol=1e-3, rtol=0
         )
+
+
+def test_greedy_output_is_the_same_with_and_without_the_cache(ours, tokenizer):
+    prompt = tokenizer.encode("The capital of France is").ids
+    cached = list(generate(ours, prompt, end_ids=[], max_new_tokens=30))
+    assert cached == list(generate(ours, prompt, [], 30, use_cache=False))

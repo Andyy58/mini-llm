@@ -91,10 +91,10 @@ This version stays as the known-correct reference for step 8.
 **Build** `cache.py`, then split `generate.py` into prefill (the whole prompt) and decode (one token at a time).
 
 **Done when**
-- [ ] Feeding tokens one at a time gives the same logits as feeding them all at once, within a tolerance.
-- [ ] The same holds for prefill followed by decode.
-- [ ] Greedy output matches step 6. If it differs, check for a near-tie before assuming a bug.
-- [ ] Going past the cache's capacity raises an error.
+- [x] Feeding tokens one at a time gives the same logits as feeding them all at once, within a tolerance.
+- [x] The same holds for prefill followed by decode.
+- [x] Greedy output matches step 6. If it differs, check for a near-tie before assuming a bug.
+- [x] Going past the cache's capacity raises an error.
 
 ## Step 9: Benchmarks
 
