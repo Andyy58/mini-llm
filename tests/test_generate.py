@@ -1,4 +1,4 @@
-"""Step 6: the greedy generation loop."""
+"""Steps 6 and 7: the generation loop, greedy and sampled."""
 
 import torch
 from test_model import TINY, tiny_model
@@ -49,3 +49,20 @@ def test_leaves_prompt_unchanged():
     prompt = list(PROMPT)
     list(generate(tiny_model(), prompt, end_ids=[], max_new_tokens=3))
     assert prompt == PROMPT
+
+
+def test_sampling_settings_reach_the_sampler():
+    model = tiny_model()
+
+    def run(**settings) -> list[int]:
+        generator = torch.Generator().manual_seed(0)
+        return list(
+            generate(model, PROMPT, [], 20, temp=2.0, generator=generator, **settings)
+        )
+
+    greedy = list(generate(model, PROMPT, end_ids=[], max_new_tokens=20))
+    varied = run(k=50, p=1.0)
+    assert varied == run(k=50, p=1.0)  # same seed, same tokens
+    assert varied != greedy
+    assert run(k=1, p=1.0) == greedy  # only the most likely token is left
+    assert run(k=50, p=1e-6) == greedy
