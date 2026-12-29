@@ -9,6 +9,7 @@ import torch
 from torch import Tensor, nn
 from torch.nn import functional as F
 
+from minillm.cache import LayerCache
 from minillm.layers import RMSNorm, apply_rope, attention, rope_cos_sin
 
 ARCHITECTURE = "Qwen3ForCausalLM"
@@ -107,7 +108,12 @@ class Qwen3Attention(nn.Module):
         )
 
     def forward(
-        self, x: Tensor, cos: Tensor, sin: Tensor, mask: Tensor | None = None
+        self,
+        x: Tensor,
+        cos: Tensor,
+        sin: Tensor,
+        mask: Tensor | None = None,
+        cache: LayerCache | None = None,
     ) -> Tensor:
         batch, tokens, _ = x.shape
 
@@ -134,6 +140,10 @@ class Qwen3Attention(nn.Module):
         # Apply RoPE
         q = apply_rope(q, cos, sin)
         k = apply_rope(k, cos, sin)
+
+        # Fill K and V from cache
+        if cache is not None:
+            k, v = cache.update(k, v)
 
         out = (
             attention(q, k, v, mask)
@@ -172,9 +182,14 @@ class Qwen3Block(nn.Module):
         )
 
     def forward(
-        self, x: Tensor, cos: Tensor, sin: Tensor, mask: Tensor | None
+        self,
+        x: Tensor,
+        cos: Tensor,
+        sin: Tensor,
+        mask: Tensor | None,
+        cache: LayerCache | None = None,
     ) -> Tensor:
-        x = x + self.self_attn(self.input_layernorm(x), cos, sin, mask)
+        x = x + self.self_attn(self.input_layernorm(x), cos, sin, mask, cache)
         x = x + self.mlp(self.post_attention_layernorm(x))
 
         return x
@@ -183,6 +198,7 @@ class Qwen3Block(nn.Module):
 class Qwen3Model(nn.Module):
     def __init__(self, config: Qwen3Config):
         super().__init__()
+        self.num_kv_heads = config.num_key_value_heads
         self.head_dim = config.head_dim
         self.rope_theta = config.rope_theta
 
@@ -197,17 +213,39 @@ class Qwen3Model(nn.Module):
         if config.tie_word_embeddings:
             self.embed_tokens.weight = self.lm_head.weight
 
-    def forward(self, token_ids: Tensor) -> Tensor:
+    def new_cache(self, capacity: int) -> list[LayerCache]:
+        """Return an empty cache for each layer, with room for this many tokens."""
+        weight = self.embed_tokens.weight
+        return [
+            LayerCache(
+                self.num_kv_heads, self.head_dim, capacity, weight.device, weight.dtype
+            )
+            for _ in range(len(self.layers))
+        ]
+
+    def forward(
+        self, token_ids: Tensor, caches: list[LayerCache] | None = None
+    ) -> Tensor:
         _, tokens = token_ids.shape
         device = token_ids.device
 
-        mask = torch.ones(tokens, tokens, dtype=torch.bool, device=device).tril()
-        positions = torch.arange(tokens, device=device)
+        start = 0
+        if caches is not None:
+            if len(caches) != len(self.layers):
+                raise ValueError(
+                    f"Expected {len(self.layers)} caches, one per layer; got {len(caches)}"
+                )
+            start = caches[0].length
+
+        mask = torch.ones(tokens, start + tokens, dtype=torch.bool, device=device).tril(
+            diagonal=start
+        )
+        positions = torch.arange(start, start + tokens, device=device)
         cos, sin = rope_cos_sin(positions, self.head_dim, self.rope_theta)
 
         x = self.embed_tokens(token_ids)
 
-        for layer in self.layers:
-            x = layer(x, cos, sin, mask)
+        for layer, cache in zip(self.layers, caches or [None] * len(self.layers)):
+            x = layer(x, cos, sin, mask, cache)
 
         return self.lm_head(self.norm(x))

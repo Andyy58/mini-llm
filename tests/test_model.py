@@ -72,3 +72,27 @@ def test_earlier_logits_ignore_later_tokens():
 
     torch.testing.assert_close(after[:, :3], before[:, :3])
     assert not torch.allclose(after[:, 3], before[:, 3])
+
+
+@pytest.mark.parametrize(
+    "sizes",
+    [
+        [1, 1, 1, 1, 1, 1],  # one token at a time
+        [3, 1, 1, 1],  # prefill, then decode
+        [3, 2, 1],  # several new tokens after some are cached
+    ],
+)
+def test_cached_logits_match_uncached(sizes):
+    model = tiny_model()
+    token_ids = torch.tensor([[3, 14, 15, 9, 2, 7]])
+
+    caches = model.new_cache(capacity=6)
+    parts = [model(part, caches) for part in token_ids.split(sizes, dim=1)]
+
+    torch.testing.assert_close(torch.cat(parts, dim=1), model(token_ids))
+
+
+def test_rejects_the_wrong_number_of_caches():
+    model = tiny_model()
+    with pytest.raises(ValueError, match="Expected 2 caches"):
+        model(torch.tensor([[1]]), model.new_cache(capacity=1)[:1])
