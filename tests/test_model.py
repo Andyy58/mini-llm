@@ -96,3 +96,14 @@ def test_rejects_the_wrong_number_of_caches():
     model = tiny_model()
     with pytest.raises(ValueError, match="Expected 2 caches"):
         model(torch.tensor([[1]]), model.new_cache(capacity=1)[:1])
+
+
+@pytest.mark.parametrize("keep", [1, 3])
+def test_logits_to_keep_returns_only_the_last_rows(keep):
+    model = tiny_model()
+    token_ids = torch.tensor([[3, 14, 15, 9, 2, 7]])
+
+    logits = model(token_ids, logits_to_keep=keep)
+
+    assert logits.shape == (1, keep, 50)
+    torch.testing.assert_close(logits, model(token_ids)[:, -keep:])

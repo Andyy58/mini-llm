@@ -14,7 +14,10 @@ class Model(Protocol):
     """What generate() needs from a model. Any class with these methods will do."""
 
     def __call__(
-        self, token_ids: Tensor, caches: list[LayerCache] | None = None
+        self,
+        token_ids: Tensor,
+        caches: list[LayerCache] | None = None,
+        logits_to_keep: int = 0,
     ) -> Tensor: ...
 
     def new_cache(self, capacity: int) -> list[LayerCache]: ...
@@ -45,7 +48,7 @@ def generate(
     caches = model.new_cache(len(token_ids) + max_new_tokens) if use_cache else None
 
     for _ in range(max_new_tokens):
-        logits: Tensor = model(in_ids, caches)[0, -1]  # (vocab,)
+        logits: Tensor = model(in_ids, caches, logits_to_keep=1)[0, -1]  # (vocab,)
         out_token = sample(logits, temp, k, p, generator)
         yield out_token
 

@@ -224,8 +224,15 @@ class Qwen3Model(nn.Module):
         ]
 
     def forward(
-        self, token_ids: Tensor, caches: list[LayerCache] | None = None
+        self,
+        token_ids: Tensor,
+        caches: list[LayerCache] | None = None,
+        logits_to_keep: int = 0,
     ) -> Tensor:
+        """Return next-token scores for the last logits_to_keep tokens, or all if 0.
+        token_ids: [1, tokens]
+        returns:   [1, kept_tokens, vocab]
+        """
         _, tokens = token_ids.shape
         device = token_ids.device
 
@@ -248,4 +255,6 @@ class Qwen3Model(nn.Module):
         for layer, cache in zip(self.layers, caches or [None] * len(self.layers)):
             x = layer(x, cos, sin, mask, cache)
 
-        return self.lm_head(self.norm(x))
+        # Scoring the whole vocabulary is expensive, so skip rows nobody asked for.
+        # With 0, the slice is x[:, 0:], which keeps every row.
+        return self.lm_head(self.norm(x[:, -logits_to_keep:]))

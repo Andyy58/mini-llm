@@ -79,3 +79,12 @@ def test_cache_gives_the_same_tokens_from_one_token_at_a_time():
     sizes.clear()
     assert cached == list(generate(model, PROMPT, [], 5, use_cache=False))
     assert sizes == [4, 5, 6, 7, 8]
+
+
+def test_asks_the_model_for_only_the_last_logits():
+    model = tiny_model()
+    rows = []  # how many positions the model scored on each pass
+    model.register_forward_hook(lambda _, args, logits: rows.append(logits.shape[1]))
+
+    list(generate(model, PROMPT, end_ids=[], max_new_tokens=3))
+    assert rows == [1, 1, 1]
