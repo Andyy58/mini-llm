@@ -25,10 +25,6 @@ def test_round_trip_and_hugging_face_ids(tokenizer, text):
     assert tokenizer.decode(ids) == text
 
 
-def test_reads_both_end_tokens(tokenizer):
-    assert tokenizer.end_ids == {151645, 151643}  # <|im_end|> and <|endoftext|>
-
-
 def test_decode_leaves_out_special_tokens(tokenizer):
     assert tokenizer.decode([*tokenizer.encode("Hi"), 151645]) == "Hi"
 

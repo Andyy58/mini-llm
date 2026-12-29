@@ -1,6 +1,5 @@
 """Convert between text and token IDs."""
 
-import json
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
@@ -10,10 +9,6 @@ from tokenizers import Tokenizer as FileTokenizer
 class Tokenizer:
     def __init__(self, folder: Path):
         self._tokenizer = FileTokenizer.from_file(str(folder / "tokenizer.json"))
-
-        # Generation stops at any of these. config.json lists only one of the two.
-        settings = json.loads((folder / "generation_config.json").read_text())
-        self.end_ids = set(settings["eos_token_id"])
 
     def encode(self, text: str) -> list[int]:
         return self._tokenizer.encode(text).ids

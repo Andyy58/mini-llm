@@ -5,10 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from minillm.config import Qwen3Config
+from minillm.config import GenerationConfig, Qwen3Config
 
-# An exact copy of Qwen3-0.6B's published config.json.
-CONFIG_PATH = Path(__file__).parent / "fixtures" / "qwen3-0.6b-config.json"
+# Exact copies of Qwen3-0.6B's published files.
+FIXTURES = Path(__file__).parent / "fixtures"
+CONFIG_PATH = FIXTURES / "qwen3-0.6b-config.json"
+GENERATION_CONFIG_PATH = FIXTURES / "qwen3-0.6b-generation-config.json"
 
 
 @pytest.fixture
@@ -76,3 +78,12 @@ def test_rejects_heads_that_cannot_be_shared_evenly(raw):
     raw["num_key_value_heads"] = 5
     with pytest.raises(ValueError, match="num_key_value_heads"):
         Qwen3Config.from_dict(raw)
+
+
+def test_loads_the_real_generation_config():
+    assert GenerationConfig.from_file(GENERATION_CONFIG_PATH) == GenerationConfig(
+        end_ids=frozenset({151645, 151643}),  # <|im_end|> and <|endoftext|>
+        temp=0.6,
+        k=20,
+        p=0.95,
+    )

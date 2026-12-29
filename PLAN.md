@@ -78,13 +78,13 @@ This version stays as the known-correct reference for step 8.
 
 ## Step 7: Sampling
 
-**Build** `sampling.py`: temperature, top-k, top-p.
+**Build** `sampler.py`: temperature, top-k, top-p.
 
 **Done when**
-- [ ] Each setting keeps the right tokens in a small example worked out by hand.
-- [ ] Temperature 0 is the same as greedy.
-- [ ] The same seed gives the same output.
-- [ ] The defaults come from the model's `generation_config.json` (temperature 0.6, top-k 20, top-p 0.95).
+- [x] Each setting keeps the right tokens in a small example worked out by hand.
+- [x] Temperature 0 is the same as greedy.
+- [x] The same seed gives the same output.
+- [x] The model's recommended settings are read from `generation_config.json` (temperature 0.6, top-k 20, top-p 0.95).
 
 ## Step 8: KV cache
 
