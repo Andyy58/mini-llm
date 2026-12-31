@@ -41,12 +41,17 @@ class Qwen3Config:
     rms_norm_eps: float
     rope_theta: float
     tie_word_embeddings: bool  # reuse the embedding table as the output table
+    torch_dtype: str  # the number format the weights were published in
 
     def __post_init__(self) -> None:
         if self.num_attention_heads % self.num_key_value_heads != 0:
             raise ValueError(
                 f"num_attention_heads ({self.num_attention_heads}) must be a multiple "
                 f"of num_key_value_heads ({self.num_key_value_heads})"
+            )
+        if self.torch_dtype not in ("bfloat16", "float32"):
+            raise ValueError(
+                f"Unsupported torch_dtype {self.torch_dtype!r}; expected bfloat16 or float32"
             )
 
     @classmethod

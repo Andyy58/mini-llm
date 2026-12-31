@@ -34,6 +34,7 @@ def test_loads_the_real_config():
         rms_norm_eps=1e-6,
         rope_theta=1_000_000,
         tie_word_embeddings=True,
+        torch_dtype="bfloat16",
     )
 
 
@@ -88,3 +89,9 @@ def test_loads_the_real_generation_config():
         k=20,
         p=0.95,
     )
+
+
+def test_rejects_an_unsupported_dtype(raw):
+    raw["torch_dtype"] = "int8"
+    with pytest.raises(ValueError, match="torch_dtype"):
+        Qwen3Config.from_dict(raw)

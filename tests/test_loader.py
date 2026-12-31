@@ -1,11 +1,14 @@
 """Step 5: every tensor in the file lands in the right place, or we get a clear error."""
 
+import json
+
 import pytest
 import torch
 from safetensors.torch import save_file
-from test_model import tiny_model
+from test_model import TINY, tiny_model
 
-from minillm.loader import load_weights
+from minillm import loader
+from minillm.loader import load_model, load_weights
 
 
 def file_tensors(model: torch.nn.Module) -> dict[str, torch.Tensor]:
@@ -75,3 +78,27 @@ def test_names_a_wrongly_shaped_tensor(tmp_path):
 
     with pytest.raises(ValueError, match="norm.weight.*1.*32"):
         load_weights(tiny_model(), tmp_path / "model.safetensors")
+
+
+@pytest.mark.parametrize(
+    "requested, expected",
+    [(None, torch.bfloat16), (torch.float32, torch.float32)],  # None: as config.json says
+)
+def test_builds_the_model_in_the_right_dtype(
+    tmp_path, monkeypatch, requested, expected
+):
+    (tmp_path / "config.json").write_text(json.dumps(TINY))
+    save_file(file_tensors(tiny_model()), tmp_path / "model.safetensors")
+
+    built = []  # the dtypes before any weights are loaded
+
+    def spy(model, path):
+        built.extend(weight.dtype for weight in model.parameters())
+        load_weights(model, path)
+
+    monkeypatch.setattr(loader, "load_weights", spy)
+    model = load_model(tmp_path, requested)
+
+    assert set(built) == {expected}  # converting later would use float32's memory first
+    assert {weight.dtype for weight in model.parameters()} == {expected}
+    assert torch.get_default_dtype() == torch.float32  # put back afterwards

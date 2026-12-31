@@ -71,7 +71,7 @@ def warm_up(run: Callable[[], object]) -> int:
 
 
 def main() -> None:
-    model = load_model(download()).to("mps")
+    model = load_model(download(), dtype=torch.float32).to("mps")
     # The model does the same work whatever the tokens are, so random ones will do.
     generator = torch.Generator().manual_seed(0)
     prompts = [

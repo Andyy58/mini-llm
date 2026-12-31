@@ -8,7 +8,8 @@ from minillm.loader import download, load_model
 from minillm.tokenizer import Tokenizer
 
 folder = download()
-model, tokenizer = load_model(folder), Tokenizer(folder)
+model = load_model(folder)
+tokenizer = Tokenizer(folder)
 settings = GenerationConfig.from_file(folder / "generation_config.json")
 
 model.to("mps")

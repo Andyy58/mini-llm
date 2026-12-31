@@ -17,9 +17,24 @@ def download(model_id: str = MODEL_ID) -> Path:
     return Path(snapshot_download(model_id, allow_patterns=FILES))
 
 
-def load_model(folder: Path) -> Qwen3Model:
-    """Build the model described by config.json and fill in its weights, on the CPU."""
-    model = Qwen3Model(Qwen3Config.from_file(folder / "config.json"))
+def load_model(folder: Path, dtype: torch.dtype | None = None) -> Qwen3Model:
+    """Build the model described by config.json and fill in its weights, on the CPU.
+    dtype overrides the format in config.json. float32 rounds less than bfloat16, but
+    needs twice the memory.
+    """
+    config = Qwen3Config.from_file(folder / "config.json")
+    if dtype is None:
+        dtype = getattr(torch, config.torch_dtype)  # "bfloat16" -> torch.bfloat16
+
+    # Create the weights in dtype from the start. Building in float32 and converting
+    # afterwards would briefly need the float32 model's memory.
+    previous = torch.get_default_dtype()
+    torch.set_default_dtype(dtype)
+    try:
+        model = Qwen3Model(config)
+    finally:
+        torch.set_default_dtype(previous)  # it's global, so always put it back
+
     load_weights(model, folder / "model.safetensors")
     return model.eval()
 
@@ -50,4 +65,4 @@ def load_weights(model: Qwen3Model, path: Path) -> None:
             raise ValueError(f"{path} doesn't fit the model: " + "; ".join(problems))
 
         for name, weight in weights.items():
-            weight.copy_(file.get_tensor(names[name]))  # also converts to float32
+            weight.copy_(file.get_tensor(names[name]))  # also converts to the model's dtype

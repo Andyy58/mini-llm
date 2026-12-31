@@ -107,3 +107,16 @@ def test_logits_to_keep_returns_only_the_last_rows(keep):
 
     assert logits.shape == (1, keep, 50)
     torch.testing.assert_close(logits, model(token_ids)[:, -keep:])
+
+
+def test_bfloat16_is_used_all_the_way_through():
+    model = tiny_model().to(torch.bfloat16)
+    token_ids = torch.tensor([[3, 14, 15, 9, 2, 7]])
+    caches = model.new_cache(capacity=6)
+
+    logits = model(token_ids, caches)
+
+    # A stray float32 would undo the memory savings
+    assert logits.dtype == torch.bfloat16
+    assert {weight.dtype for weight in model.parameters()} == {torch.bfloat16}
+    assert {t.dtype for cache in caches for t in (cache.k, cache.v)} == {torch.bfloat16}

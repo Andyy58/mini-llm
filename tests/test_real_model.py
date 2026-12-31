@@ -31,7 +31,7 @@ def folder():
 
 @pytest.fixture(scope="module")
 def ours(folder):
-    return load_model(folder)
+    return load_model(folder, dtype=torch.float32)
 
 
 @pytest.fixture(scope="module")
@@ -78,3 +78,16 @@ def test_greedy_output_is_the_same_with_and_without_the_cache(ours, tokenizer):
     prompt = tokenizer.encode("The capital of France is").ids
     cached = list(generate(ours, prompt, end_ids=[], max_new_tokens=30))
     assert cached == list(generate(ours, prompt, [], 30, use_cache=False))
+
+
+@torch.no_grad()
+def test_bfloat16_logits_are_close_to_hugging_face(folder, tokenizer):
+    ours = load_model(folder)  # bfloat16, from config.json
+    theirs = Qwen3ForCausalLM.from_pretrained(folder, dtype=torch.bfloat16).eval()
+
+    for prompt in PROMPTS:
+        token_ids = torch.tensor([tokenizer.encode(prompt).ids])
+        gap = ours(token_ids).float() - theirs(token_ids).logits.float()
+        # Rounding differs from step to step, so single scores can be over 2 apart.
+        # The average was at most 0.08, about the same as bfloat16 against float32.
+        assert gap.abs().mean() < 0.15
