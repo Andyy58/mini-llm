@@ -37,8 +37,11 @@ class RMSNorm(nn.Module):
         self.weight = nn.Parameter(torch.ones(dim))
 
     def forward(self, x: Tensor) -> Tensor:
+        # Squaring and averaging lose too much precision in bfloat16, so use float32
+        input_dtype = x.dtype
+        x = x.float()
         rms = x.pow(2).mean(dim=-1, keepdim=True).add(self.eps).sqrt()
-        return x / rms * self.weight
+        return (x / rms).to(input_dtype) * self.weight
 
 
 def rope_cos_sin(

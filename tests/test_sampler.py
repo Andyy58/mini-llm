@@ -91,3 +91,14 @@ def test_same_seed_gives_the_same_tokens():
 def test_rejects_invalid_settings(temperature, top_k, top_p):
     with pytest.raises(ValueError):
         sample(LOGITS, temperature, top_k, top_p)
+
+
+def test_bfloat16_logits_are_sampled_in_float32():
+    torch.manual_seed(0)
+    logits = (torch.randn(1000) * 3).bfloat16()
+
+    ids, probs = likely_tokens(logits, temp=0.6, k=20, p=0.95)
+    _, expected = likely_tokens(logits.float(), temp=0.6, k=20, p=0.95)
+
+    assert probs.dtype == torch.float32
+    assert torch.equal(probs, expected)

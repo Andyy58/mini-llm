@@ -33,7 +33,8 @@ def likely_tokens(
     """Return the top k token IDs, most likely first, and their probabilities.
     Tokens that top-p drops get probability 0, so the rest may not total 1.
     """
-    top_logits, ids = torch.topk(logits / temp, min(k, logits.shape[-1]))
+    # bfloat16 is too coarse for the running total below, so use float32
+    top_logits, ids = torch.topk(logits.float() / temp, min(k, logits.shape[-1]))
     probs = top_logits.softmax(dim=-1)
 
     # Drop a token if the ones before it already reach p. Checking the total before

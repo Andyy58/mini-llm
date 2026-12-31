@@ -24,3 +24,17 @@ def test_eps_is_added_before_the_square_root():
     x = torch.tensor([1.0, 7.0])
 
     torch.testing.assert_close(norm(x), x / 6)
+
+
+def test_bfloat16_input_is_normalized_in_float32():
+    torch.manual_seed(0)
+    norm = RMSNorm(1024, eps=1e-6).to(torch.bfloat16)
+    x = torch.randn(1, 8, 1024, dtype=torch.bfloat16)
+
+    out = norm(x)
+
+    # The weights are all 1, so rounding the float32 answer once must match exactly.
+    y = x.float()
+    expected = (y / (y.pow(2).mean(-1, keepdim=True) + 1e-6).sqrt()).bfloat16()
+    assert out.dtype == torch.bfloat16
+    assert torch.equal(out, expected)
